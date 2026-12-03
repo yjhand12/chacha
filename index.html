@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111018" />
+  <title>TRAINING LOG</title>
+  <style>
+    :root {
+      --bg: #111018; --panel: #191722; --panel2: #242131; --line: #383348;
+      --text: #F2EFFA; --muted: #AAA4BA; --accent: #A78BFA; --accent2: #C4B5FD;
+      --danger: #ff8e82; --radius: 18px; --shadow: 0 14px 40px #0005;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: radial-gradient(ellipse at 85% 0%, #29213B 0, transparent 34%), var(--bg);
+      color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      line-height: 1.55;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: auto; }
+    header { padding: 28px 0 18px; border-bottom: 1px solid var(--line); }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .brand { font-size: .78rem; letter-spacing: .22em; font-weight: 900; color: var(--accent); }
+    .status { color: var(--muted); font-size: .78rem; border:1px solid var(--line); padding:6px 10px; border-radius:99px; }
+    .hero { padding: 42px 0 30px; display:grid; grid-template-columns: 1.4fr .6fr; gap:24px; align-items:end; }
+    .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.18em; font-size:.72rem; font-weight:800; }
+    h1 { font-size:clamp(2.2rem, 7vw, 4.8rem); line-height:.98; letter-spacing:-.055em; margin:12px 0 16px; }
+    h1 span { color:var(--accent); }
+    .intro { color:var(--muted); max-width:620px; margin:0; }
+    .hero-stat { background:linear-gradient(145deg,#302447,#1C1928); border:1px solid #51416E; border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+    .hero-stat strong { display:block; font-size:2.4rem; line-height:1; color:var(--accent); }
+    .hero-stat small { color:var(--muted); }
+    nav { display:flex; gap:8px; overflow:auto; padding:14px 0 20px; scrollbar-width:none; }
+    nav a { flex:0 0 auto; color:var(--muted); text-decoration:none; border:1px solid var(--line); padding:9px 13px; border-radius:99px; font-size:.85rem; }
+    nav a:hover { color:var(--accent); border-color:var(--accent); }
+    section { padding:24px 0; scroll-margin-top:12px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:16px; }
+    h2 { margin:0; font-size:1.45rem; letter-spacing:-.03em; }
+    .sub { color:var(--muted); font-size:.88rem; margin:4px 0 0; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+    .day-card { text-align:left; color:var(--text); width:100%; transition:.18s ease; }
+    .day-card:hover, .day-card.active { border-color:var(--accent); transform:translateY(-2px); }
+    .day-card.active { background:#292238; box-shadow:inset 0 0 0 1px #A78BFA33; }
+    .day-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .day { font-weight:900; font-size:1.05rem; }
+    .tag { font-size:.68rem; color:var(--accent); border:1px solid #5B4A7B; padding:4px 8px; border-radius:99px; white-space:nowrap; }
+    .day-card p { color:var(--muted); font-size:.83rem; margin:10px 0 0; }
+    .detail { margin-top:16px; }
+    .detail-title { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .exercise-list { display:grid; gap:10px; }
+    .exercise { display:grid; grid-template-columns: auto 1fr auto; align-items:center; gap:12px; background:var(--panel2); padding:13px; border-radius:14px; border:1px solid var(--line); }
+    .check { appearance:none; width:22px; height:22px; border:1px solid #77708A; border-radius:7px; display:grid; place-items:center; margin:0; }
+    .check:checked { background:var(--accent); border-color:var(--accent); }
+    .check:checked::after { content:"✓"; color:#171321; font-weight:1000; font-size:15px; }
+    .exercise.done .ex-name { text-decoration:line-through; color:var(--muted); }
+    .ex-name { font-weight:750; }
+    .ex-note { color:var(--muted); font-size:.78rem; }
+    .dose { text-align:right; color:var(--accent2); font-weight:800; font-size:.82rem; white-space:nowrap; }
+    .progress-track { background:#383348; height:9px; border-radius:99px; overflow:hidden; margin:14px 0 7px; }
+    .progress-fill { background:var(--accent); height:100%; width:0; transition:width .2s; }
+    .muted { color:var(--muted); }
+    .pill-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .pill { border:1px solid var(--line); color:var(--muted); padding:7px 10px; border-radius:99px; font-size:.8rem; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .list { display:grid; gap:11px; }
+    .list-item { display:flex; align-items:flex-start; gap:10px; }
+    .list-item input { margin-top:5px; accent-color:var(--accent); width:17px; height:17px; }
+    .list-item small { display:block; color:var(--muted); }
+    .skill-item { padding:11px 0; border-bottom:1px solid var(--line); }
+    .skill-item:last-child { border:0; }
+    .skill-item label { display:flex; gap:10px; align-items:flex-start; }
+    .skill-item input { margin-top:5px; accent-color:var(--accent); }
+    .btn { border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:9px 13px; border-radius:10px; }
+    .btn.primary { background:var(--accent); color:#171321; border-color:var(--accent); font-weight:850; }
+    .btn:hover { filter:brightness(1.08); }
+    .note { border-left:3px solid var(--accent); padding:10px 14px; background:#211D2D; color:var(--muted); border-radius:0 10px 10px 0; font-size:.88rem; }
+    footer { border-top:1px solid var(--line); margin-top:26px; padding:24px 0 38px; color:var(--muted); font-size:.8rem; }
+    @media (max-width:760px) {
+      .hero { grid-template-columns:1fr; padding-top:30px; }
+      .grid { grid-template-columns:repeat(2,1fr); }
+      .two-col { grid-template-columns:1fr; }
+    }
+    @media (max-width:420px) {
+      .wrap { width:min(100% - 22px,1120px); }
+      .grid { gap:8px; }
+      .card { padding:14px; }
+      .exercise { grid-template-columns:auto 1fr; }
+      .dose { grid-column:2; text-align:left; }
+      .status { font-size:.68rem; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap topline">
+    <div class="brand">BODYWEIGHT LAB / 001</div>
+    <div class="status">BEGINNER PROGRAM · 30 DAYS</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Build strength. Own your movement.</div>
+      <h1>CALISTHENICS<br><span>TRAINING LOG.</span></h1>
+      <p class="intro">Your personal training dashboard. Follow the weekly split, check off each exercise, and track your progress one session at a time.</p>
+    </div>
+    <div class="hero-stat">
+      <strong id="overallCount">0%</strong>
+      <small>of your skill wishlist completed</small>
+      <div class="progress-track"><div class="progress-fill" id="skillProgress"></div></div>
+      <small id="skillCount">0 / 8 skills unlocked</small>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#schedule">Weekly plan</a><a href="#workout">Today's workout</a><a href="#progress">Progression</a><a href="#skills">Skill wishlist</a><a href="#gear">Gear wishlist</a>
+  </nav>
+
+  <section id="schedule">
+    <div class="section-head">
+      <div><div class="eyebrow">01 / Your routine</div><h2>Weekly schedule</h2><p class="sub">Select a day to see its exercises.</p></div>
+      <span class="pill">4 strength + 1 skill day</span>
+    </div>
+    <div class="grid" id="dayGrid"></div>
+  </section>
+
+  <section id="workout">
+    <div class="section-head">
+      <div><div class="eyebrow">02 / Session details</div><h2 id="workoutHeading">Monday · Push day</h2><p class="sub" id="workoutDesc">Chest, shoulders and triceps.</p></div>
+      <button class="btn" id="resetDay">Reset this day</button>
+    </div>
+    <div class="card detail">
+      <div class="detail-title">
+        <div><strong id="dayFocus">PUSH / UPPER BODY</strong><div class="muted" style="font-size:.8rem">Warm up 5–10 min · Rest 60–120 sec between sets</div></div>
+        <span class="tag" id="dayType">STRENGTH</span>
+      </div>
+      <div class="exercise-list" id="exerciseList"></div>
+      <div class="progress-track"><div class="progress-fill" id="dayProgress"></div></div>
+      <div class="muted" id="dayProgressText" style="font-size:.8rem">0 / 5 exercises completed</div>
+    </div>
+  </section>
+
+  <section id="progress">
+    <div class="section-head"><div><div class="eyebrow">03 / Get stronger</div><h2>4-week progression</h2><p class="sub">Progress only when your technique stays clean.</p></div></div>
+    <div class="grid">
+      <article class="card"><div class="eyebrow">WEEK 01</div><h3>Learn</h3><p class="muted">Find the right exercise variation. Practice controlled reps and good form.</p></article>
+      <article class="card"><div class="eyebrow">WEEK 02</div><h3>Repeat</h3><p class="muted">Keep the same variations. Add 1–2 reps where you can do so comfortably.</p></article>
+      <article class="card"><div class="eyebrow">WEEK 03</div><h3>Build</h3><p class="muted">If recovery is good, add a set to selected main movements or improve range of motion.</p></article>
+      <article class="card"><div class="eyebrow">WEEK 04</div><h3>Review</h3><p class="muted">Review your form and compare reps or hold times. Do not force a harder variation.</p></article>
+    </div>
+    <div class="note" style="margin-top:14px">Beginner rule: finish most sets with about 2 good reps left in reserve. Stop if you feel sharp pain, dizziness, or unusual discomfort.</div>
+  </section>
+
+  <section id="skills">
+    <div class="section-head"><div><div class="eyebrow">04 / Long-term targets</div><h2>Skill wishlist</h2><p class="sub">Tick a skill when you can perform it with consistent, controlled form.</p></div></div>
+    <div class="card list" id="skillList"></div>
+  </section>
+
+  <section id="gear">
+    <div class="section-head"><div><div class="eyebrow">05 / Equipment</div><h2>Gear wishlist</h2><p class="sub">No need to buy everything at once.</p></div></div>
+    <div class="two-col">
+      <div class="card list" id="gearList"></div>
+      <div class="card">
+        <h3 style="margin-top:0">Already have?</h3>
+        <p class="muted" style="font-size:.88rem">Start with bodyweight and the equipment you own. Your pull-up bar, push-up handles, resistance band and 7 kg dumbbell are enough to get started. You do not need a dip bar for this beginner plan.</p>
+        <div class="pill-row"><span class="pill">Pull-up bar</span><span class="pill">Dip bar: not yet</span><span class="pill">Push-up handles</span><span class="pill">Resistance band</span><span class="pill">7 kg dumbbell</span></div>
+        <div class="note" style="margin-top:16px">Safety first: check the stability and weight rating of bars, rings and anchors before every session.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="section-head"><div><div class="eyebrow">06 / Training principles</div><h2>Keep it sustainable</h2></div></div>
+      <div class="two-col">
+        <ul class="muted" style="margin:0;padding-left:20px">
+          <li>Warm up for 5–10 minutes.</li><li>Use controlled technique, not momentum.</li><li>Rest 60–120 seconds between most sets.</li>
+        </ul>
+        <ul class="muted" style="margin:0;padding-left:20px">
+          <li>Sleep around 7–9 hours when possible.</li><li>Eat enough calories and protein to support recovery.</li><li>Take rest days seriously.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">CALISTHENICS // TRAINING LOG · Your checklists are saved in this browser on this device. Export or back up your progress before clearing browser data.</div></footer>
+
+<script>
+const workouts = [
+  { day:"Monday", short:"MON", title:"Push day", focus:"PUSH / UPPER BODY", type:"STRENGTH", desc:"Chest, shoulders and triceps.", exercises:[
+    ["Push-up","3 × 8–12","Use an incline or knee variation if needed."],
+    ["Incline push-up","2 × 10","Choose a height that allows clean reps."],
+    ["Pike push-up","2 × 6–8","Keep hips high; reduce range if needed."],
+    ["Close-grip incline push-up","2 × 8–10","Use a stable raised surface; keep elbows comfortably close to your body."],
+    ["Plank","3 × 20–30 sec","Keep ribs down and body in a straight line."]
+  ]},
+  { day:"Tuesday", short:"TUE", title:"Pull day", focus:"PULL / BACK & ARMS", type:"STRENGTH", desc:"Back, biceps and grip strength.", exercises:[
+    ["Dead hang","3 × 15–30 sec","Use a safe bar; keep shoulders comfortable."],
+    ["Scapular pull-up","3 × 6–8","Small controlled shoulder-blade movement."],
+    ["Assisted pull-up","3 × 5–8","Use a band or foot support."],
+    ["Resistance band row","3 × 10–12","Pull elbows back without shrugging."],
+    ["Dumbbell biceps curl","2 × 10–12","Use a controlled tempo."]
+  ]},
+  { day:"Wednesday", short:"WED", title:"Legs & core", focus:"LOWER BODY / CORE", type:"STRENGTH", desc:"Leg strength, abs and trunk stability.", exercises:[
+    ["Bodyweight squat","3 × 12–15","Use a comfortable depth with stable feet."],
+    ["Reverse lunge","3 × 8 / side","Hold a support if balance is difficult."],
+    ["Glute bridge","3 × 12","Pause briefly at the top."],
+    ["Calf raise","3 × 15","Use a wall for balance if needed."],
+    ["Dead bug","2 × 10 / side","Keep lower back gently supported."]
+  ]},
+  { day:"Thursday", short:"THU", title:"Active recovery", focus:"RECOVERY / MOBILITY", type:"RECOVERY", desc:"Light movement, mobility and recovery.", exercises:[
+    ["Easy walk","10–20 min","Comfortable pace; you should be able to talk."],
+    ["Shoulder mobility","2 × 8","Move gently through a comfortable range."],
+    ["Wrist circles","2 × 20 sec","Useful preparation for future skill work."],
+    ["Hip mobility","2 × 30 sec","No bouncing or forcing the stretch."]
+  ]},
+  { day:"Friday", short:"FRI", title:"Skill & technique", focus:"SKILL / BODY CONTROL", type:"SKILL", desc:"Handstand foundations, L-sit and core control.", exercises:[
+    ["Wrist preparation","3–5 min","Gentle wrist rocks and circles."],
+    ["Pike hold","3 × 15–20 sec","A safer starting point before wall handstands."],
+    ["Tuck support hold","3 × 8–10 sec","Use stable parallettes or dip bars."],
+    ["Hollow body hold","3 × 15–20 sec","Bend knees if your back arches."],
+    ["Arch hold","2 × 15 sec","Lift gently; avoid neck strain."]
+  ]},
+  { day:"Saturday", short:"SAT", title:"Optional cardio", focus:"CARDIO / ENDURANCE", type:"OPTIONAL", desc:"Easy cardio to support general fitness.", exercises:[
+    ["Easy jog or brisk walk","20–30 min","Keep the intensity conversational."],
+    ["Gentle stretching","5 min","Focus on areas that feel tight."]
+  ]},
+  { day:"Sunday", short:"SUN", title:"Full rest", focus:"REST / RESET", type:"REST", desc:"Rest, eat well and prepare for the next week.", exercises:[
+    ["Full rest","All day","No structured workout required."],
+    ["Optional gentle walk","10–15 min","Only if it feels restorative."]
+  ]}
+];
+const skills = [
+  ["10 strict push-ups","Clean, full-range repetitions."],
+  ["5 strict pull-ups","No kicking or swinging."],
+  ["10 parallel-bar dips","Controlled depth and stable shoulders."],
+  ["30-second hollow hold","Lower back stays controlled."],
+  ["20-second wall handstand","Use a safe wall setup and spotter if needed."],
+  ["10-second tuck L-sit","Shoulders active, knees tucked."],
+  ["First muscle-up","Long-term goal; requires strong pull-ups and dips."],
+  ["Freestanding handstand","Long-term balance and control goal."]
+];
+const gear = [
+  ["Gymnastic rings","Useful for rows, support holds and scalable upper-body training.","Later / optional"],
+  ["Dip station / dip bars","For assisted dips, parallel-bar dips and support holds. Not required for the first month.","Future purchase"],
+  ["Parallettes","Useful for L-sit progressions, support holds and push-up variations.","Useful addition"],
+  ["Exercise mat","Comfort for core work, mobility and floor exercises.","If needed"],
+  ["Resistance band set","Assisted pull-ups, rows and mobility work.","If your current bands are limited"],
+  ["Gym chalk","Can improve grip when hands get sweaty.","Optional"]
+];
+const STORE = "calisthenics-dashboard-v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch(e) { saved = {}; }
+if (!saved.done) saved.done = {};
+if (!saved.skills) saved.skills = [];
+if (!saved.gear) saved.gear = [];
+let selected = 0;
+
+function persist(){ localStorage.setItem(STORE, JSON.stringify(saved)); }
+function renderDays(){
+  document.getElementById("dayGrid").innerHTML = workouts.map((w,i)=>`
+    <button class="card day-card ${selected===i?'active':''}" data-day="${i}">
+      <div class="day-top"><span class="day">${w.short}</span><span class="tag">${w.type}</span></div>
+      <p><strong style="color:var(--text)">${w.title}</strong><br>${w.desc}</p>
+    </button>`).join("");
+  document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{selected=Number(b.dataset.day);renderDays();renderWorkout();}));
+}
+function renderWorkout(){
+  const w=workouts[selected], checks=saved.done[selected]||[];
+  document.getElementById("workoutHeading").textContent=`${w.day} · ${w.title}`;
+  document.getElementById("workoutDesc").textContent=w.desc;
+  document.getElementById("dayFocus").textContent=w.focus;
+  document.getElementById("dayType").textContent=w.type;
+  document.getElementById("exerciseList").innerHTML=w.exercises.map((e,i)=>`
+    <div class="exercise ${checks.includes(i)?'done':''}">
+      <input class="check" type="checkbox" data-ex="${i}" ${checks.includes(i)?'checked':''} aria-label="Mark ${e[0]} complete">
+      <div><div class="ex-name">${e[0]}</div><div class="ex-note">${e[2]}</div></div>
+      <div class="dose">${e[1]}</div>
+    </div>`).join("");
+  document.querySelectorAll("[data-ex]").forEach(input=>input.addEventListener("change",()=>{
+    let arr=saved.done[selected]||[];
+    const n=Number(input.dataset.ex);
+    arr=input.checked?[...new Set([...arr,n])]:arr.filter(x=>x!==n);
+    saved.done[selected]=arr;persist();renderWorkout();
+  }));
+  updateDayProgress();
+}
+function updateDayProgress(){
+  const total=workouts[selected].exercises.length, count=(saved.done[selected]||[]).length;
+  document.getElementById("dayProgress").style.width=(count/total*100)+"%";
+  document.getElementById("dayProgressText").textContent=`${count} / ${total} exercises completed`;
+}
+function renderSkills(){
+  document.getElementById("skillList").innerHTML=skills.map((s,i)=>`
+    <div class="skill-item"><label><input type="checkbox" data-skill="${i}" ${saved.skills.includes(i)?'checked':''}><span><strong>${s[0]}</strong><small>${s[1]}</small></span></label></div>`).join("");
+  document.querySelectorAll("[data-skill]").forEach(el=>el.addEventListener("change",()=>{
+    const i=Number(el.dataset.skill);
+    saved.skills=el.checked?[...saved.skills,i]:saved.skills.filter(x=>x!==i);
+    persist();renderSkills();updateSkillProgress();
+  }));
+  updateSkillProgress();
+}
+function updateSkillProgress(){
+  const n=saved.skills.length, pct=Math.round(n/skills.length*100);
+  document.getElementById("overallCount").textContent=pct+"%";
+  document.getElementById("skillProgress").style.width=pct+"%";
+  document.getElementById("skillCount").textContent=`${n} / ${skills.length} skills unlocked`;
+}
+function renderGear(){
+  document.getElementById("gearList").innerHTML=gear.map((g,i)=>`
+    <div class="list-item"><input type="checkbox" data-gear="${i}" ${saved.gear.includes(i)?'checked':''}><div><strong>${g[0]}</strong><small>${g[1]}</small><small style="color:var(--accent)">${g[2]}</small></div></div>`).join("");
+  document.querySelectorAll("[data-gear]").forEach(el=>el.addEventListener("change",()=>{
+    const i=Number(el.dataset.gear);
+    saved.gear=el.checked?[...saved.gear,i]:saved.gear.filter(x=>x!==i);
+    persist();
+  }));
+}
+document.getElementById("resetDay").addEventListener("click",()=>{
+  if(confirm(`Reset checklist for ${workouts[selected].day}?`)){saved.done[selected]=[];persist();renderWorkout();}
+});
+renderDays();renderWorkout();renderSkills();renderGear();
+</script>
+</body>
+</html>
